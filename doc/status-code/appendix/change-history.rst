@@ -43,7 +43,7 @@ Changes between version 1.0.0 and version 1.0.1
 -----------------------------------------------
 
 *  Moved the specification of the common error codes into a separate specification.
-*  Relicensed the document under Attribution-ShareAlike 4.0 International with a patent license derived from Apache License 2.0. See :secref:`license`.
+*  Relicensed the document under Attribution-ShareAlike 4.0 International with a patent license derived from Apache License 2.0.
 *  Generalized the definitions of the error codes to better fit all PSA APIs.
 *  Added definitions from other PSA APIs:
 
