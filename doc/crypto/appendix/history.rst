@@ -265,7 +265,7 @@ Changes to the API
 Other changes
 ~~~~~~~~~~~~~
 
-*   Relicensed the document under Attribution-ShareAlike 4.0 International with a patent license derived from Apache License 2.0. See :secref:`license`.
+*   Relicensed the document under Attribution-ShareAlike 4.0 International with a patent license derived from Apache License 2.0.
 *   Adopted a standard set of Adversarial models for the Security Risk Assessment. See :secref:`adversarial-models`.
 
 Changes between *1.0.1* and *1.1.0*

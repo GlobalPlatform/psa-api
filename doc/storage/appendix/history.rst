@@ -40,7 +40,7 @@ Document history
 
     * - 2022-10-17
       - *1.0.1 Rel*
-      - Relicensed the document under Attribution-ShareAlike 4.0 International with a patent license derived from Apache License 2.0. See :secref:`license`.
+      - Relicensed the document under Attribution-ShareAlike 4.0 International with a patent license derived from Apache License 2.0.
 
         Documentation clarifications.
 

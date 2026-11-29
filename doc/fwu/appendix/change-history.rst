@@ -47,7 +47,7 @@ Changes between version *0.7* and *1.0 Beta*
 
 .. rubric:: General changes
 
-*  Relicensed the document under Attribution-ShareAlike 4.0 International with a patent license derived from Apache License 2.0. See :secref:`license`.
+*  Relicensed the document under Attribution-ShareAlike 4.0 International with a patent license derived from Apache License 2.0.
 
 *  Removed Profile IDs, and discussion of SUIT and manifest formats
 
