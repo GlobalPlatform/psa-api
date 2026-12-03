@@ -27,6 +27,8 @@ Changes to the API
 
    These APIs enable applications to bound the expensive computation performed in a single call. See :secref:`interruptible-operations`.
 
+*  Added `PSA_RAW_KEY_AGREEMENT_PER_ALG_OUTPUT_MAX_SIZE()` to provide a sufficient output buffer size for `psa_raw_key_agreement()` with a specific key-agreement algorithm, for any supported key type and size.
+
 Clarifications and fixes
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
