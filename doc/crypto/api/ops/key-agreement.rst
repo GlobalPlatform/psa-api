@@ -256,6 +256,7 @@ Standalone key agreement
         This must be appropriate for the keys:
 
         *   The required output size is :code:`PSA_RAW_KEY_AGREEMENT_OUTPUT_SIZE(type, bits)`, where ``type`` and ``bits`` are the type and bit-size of ``private_key``.
+        *   :code:`PSA_RAW_KEY_AGREEMENT_PER_ALG_OUTPUT_MAX_SIZE(alg)` evaluates to the maximum output size of ``alg`` for any supported key type and size.
         *   `PSA_RAW_KEY_AGREEMENT_OUTPUT_MAX_SIZE` evaluates to the maximum output size of any supported standalone key-agreement algorithm.
 
     .. param:: size_t * output_length
@@ -277,7 +278,7 @@ Standalone key agreement
         *   ``peer_key`` is not a valid public key corresponding to ``private_key``.
     .. retval:: PSA_ERROR_BUFFER_TOO_SMALL
         The size of the ``output`` buffer is too small.
-        `PSA_RAW_KEY_AGREEMENT_OUTPUT_SIZE()` or `PSA_RAW_KEY_AGREEMENT_OUTPUT_MAX_SIZE` can be used to determine a sufficient buffer size.
+        `PSA_RAW_KEY_AGREEMENT_OUTPUT_SIZE()`, `PSA_RAW_KEY_AGREEMENT_PER_ALG_OUTPUT_MAX_SIZE()`, or `PSA_RAW_KEY_AGREEMENT_OUTPUT_MAX_SIZE` can be used to determine a sufficient buffer size.
     .. retval:: PSA_ERROR_NOT_SUPPORTED
         The following conditions can result in this error:
 
@@ -768,7 +769,30 @@ Support macros
 
     If the size of the output buffer is at least this large, it is guaranteed that `psa_raw_key_agreement()` will not fail due to an insufficient buffer size. The actual size of the output might be smaller in any given call.
 
-    See also `PSA_RAW_KEY_AGREEMENT_OUTPUT_MAX_SIZE`.
+    See also `PSA_RAW_KEY_AGREEMENT_PER_ALG_OUTPUT_MAX_SIZE()` and `PSA_RAW_KEY_AGREEMENT_OUTPUT_MAX_SIZE`.
+
+.. macro:: PSA_RAW_KEY_AGREEMENT_PER_ALG_OUTPUT_MAX_SIZE
+    :definition: /* implementation-defined value */
+
+    .. summary::
+        Sufficient output buffer size for `psa_raw_key_agreement()`, for any of the supported key types and sizes for a specific key-agreement algorithm.
+
+        .. versionadded:: 1.6
+
+    .. param:: alg
+        A standalone key-agreement algorithm: a value of type `psa_algorithm_t` such that :code:`PSA_ALG_IS_STANDALONE_KEY_AGREEMENT(alg)` is true.
+
+    .. return::
+        A sufficient output buffer size for the specified key-agreement algorithm, with any supported key type and size that is compatible with ``alg``. An implementation can return either ``0`` or a correct size for a key-agreement algorithm that it recognizes, but does not support. If the parameter is not valid, the return value is unspecified.
+
+    If the size of the output buffer is at least this large, it is guaranteed that `psa_raw_key_agreement()` with algorithm ``alg`` will not fail due to an insufficient buffer size. The actual size of the output might be smaller in any given call.
+
+    This macro enables an application that uses a specific key-agreement algorithm to allocate an output buffer before the exact key type and size are known. For example, an application that only uses `PSA_ALG_ECDH` can use :code:`PSA_RAW_KEY_AGREEMENT_PER_ALG_OUTPUT_MAX_SIZE(PSA_ALG_ECDH)` to size the buffer for any supported elliptic curve, without needing to reserve space for the much larger shared secret of a supported finite-field Diffie-Hellman group.
+
+    .. note::
+        For a given implementation, :code:`PSA_RAW_KEY_AGREEMENT_PER_ALG_OUTPUT_MAX_SIZE(alg)` is less than or equal to `PSA_RAW_KEY_AGREEMENT_OUTPUT_MAX_SIZE`, and greater than or equal to :code:`PSA_RAW_KEY_AGREEMENT_OUTPUT_SIZE(type, bits)` for any supported key type ``type`` and size ``bits`` that are compatible with ``alg``.
+
+    See also `PSA_RAW_KEY_AGREEMENT_OUTPUT_SIZE()` and `PSA_RAW_KEY_AGREEMENT_OUTPUT_MAX_SIZE`.
 
 .. macro:: PSA_RAW_KEY_AGREEMENT_OUTPUT_MAX_SIZE
     :definition: /* implementation-defined value */
@@ -778,4 +802,4 @@ Support macros
 
     If the size of the output buffer is at least this large, it is guaranteed that `psa_raw_key_agreement()` will not fail due to an insufficient buffer size.
 
-    See also `PSA_RAW_KEY_AGREEMENT_OUTPUT_SIZE()`.
+    See also `PSA_RAW_KEY_AGREEMENT_OUTPUT_SIZE()` and `PSA_RAW_KEY_AGREEMENT_PER_ALG_OUTPUT_MAX_SIZE()`.
