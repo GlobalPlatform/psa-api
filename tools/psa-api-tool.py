@@ -167,21 +167,18 @@ class PSACodeBlockInclude(sphinx.directives.code.LiteralInclude, SphinxDirective
 
         # Use the literalinclude reader to implement the filtering options
 
-        document = self.state.document
-        if not document.settings.file_insertion_enabled:
-            return [document.reporter.warning('File insertion disabled',
-                                              line=self.lineno)]
-        # convert options['diff'] to absolute path
+        if not self.state.document.settings.file_insertion_enabled:
+            return [self.state.document.reporter.warning(
+                'File insertion disabled', line=self.lineno)]
         if 'diff' in self.options:
             raise ValueError('Cannot use "diff" option with "xref" language')
 
         try:
-            location = self.state_machine.get_source_and_line(self.lineno)
-            rel_filename, filename = self.env.relfn2path(self.arguments[0])
-            self.env.note_dependency(rel_filename)
+            rel_fn, fn = self.env.relfn2path(self.arguments[0])
+            self.env.note_dependency(rel_fn)
 
-            reader = sphinx.directives.code.LiteralIncludeReader(filename, self.options, self.config)
-            text, lines = reader.read(location=location)
+            reader = sphinx.directives.code.LiteralIncludeReader(fn, self.options, self.config)
+            text, _ = reader.read(location=self.state_machine.get_source_and_line(self.lineno))
             text = text.strip()
 
             if 'linenos' in self.options or 'lineno-start' in self.options:
@@ -194,7 +191,7 @@ class PSACodeBlockInclude(sphinx.directives.code.LiteralInclude, SphinxDirective
                 text = '\n'.join(code)
             return [autolinking_literal_block(text)]
         except Exception as exc:
-            return [document.reporter.warning(exc, line=self.lineno)]
+            return [self.state.document.reporter.warning(exc, line=self.lineno)]
 
 
 # some raw latex nodes for document control
@@ -560,7 +557,7 @@ class InsertFrontSection(SphinxDirective):
             n += p
             return n
         else:
-            # Adapted from docutils new_subsection()
+            # Create a titled section node
             section_node = nodes.section(raw_source=raw)
             titlenode = nodes.title(title, '', *textnodes)
             name = nodes.fully_normalize_name(titlenode.astext())
@@ -1045,9 +1042,7 @@ def role_rfc(role, rawtext, text, lineno, inliner, options={}, content=[]):
     url_template = inliner.document.settings.rfc_base_url + inliner.rfc_url
     m = re.match(r'\A(?P<num>[1-9][0-9]*)(?:#(?P<section>.*))?\Z', text)
     if not m:
-        msg = inliner.reporter.error(
-            'RFC number must be a number greater than or equal to 1; '
-            f'"{text}" is invalid.', line=lineno)
+        msg = inliner.reporter.error(f'RFC number "{text}" is invalid.', line=lineno)
         prb = inliner.problematic(rawtext, rawtext, msg)
         return [prb], [msg]
 
