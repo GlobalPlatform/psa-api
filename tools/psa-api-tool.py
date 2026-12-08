@@ -17,6 +17,7 @@ from docutils import nodes
 from docutils.parsers.rst import directives
 from sphinx import addnodes
 from sphinx.directives.other import Include, TocTree
+from sphinx.errors import SphinxError
 from docutils.parsers.rst.directives.tables import RSTTable
 from sphinx.roles import XRefRole
 from sphinx.util.nodes import make_refnode
@@ -166,21 +167,18 @@ class PSACodeBlockInclude(sphinx.directives.code.LiteralInclude, SphinxDirective
 
         # Use the literalinclude reader to implement the filtering options
 
-        document = self.state.document
-        if not document.settings.file_insertion_enabled:
-            return [document.reporter.warning('File insertion disabled',
-                                              line=self.lineno)]
-        # convert options['diff'] to absolute path
+        if not self.state.document.settings.file_insertion_enabled:
+            return [self.state.document.reporter.warning(
+                'File insertion disabled', line=self.lineno)]
         if 'diff' in self.options:
             raise ValueError('Cannot use "diff" option with "xref" language')
 
         try:
-            location = self.state_machine.get_source_and_line(self.lineno)
-            rel_filename, filename = self.env.relfn2path(self.arguments[0])
-            self.env.note_dependency(rel_filename)
+            rel_fn, fn = self.env.relfn2path(self.arguments[0])
+            self.env.note_dependency(rel_fn)
 
-            reader = sphinx.directives.code.LiteralIncludeReader(filename, self.options, self.config)
-            text, lines = reader.read(location=location)
+            reader = sphinx.directives.code.LiteralIncludeReader(fn, self.options, self.config)
+            text, _ = reader.read(location=self.state_machine.get_source_and_line(self.lineno))
             text = text.strip()
 
             if 'linenos' in self.options or 'lineno-start' in self.options:
@@ -193,7 +191,7 @@ class PSACodeBlockInclude(sphinx.directives.code.LiteralInclude, SphinxDirective
                 text = '\n'.join(code)
             return [autolinking_literal_block(text)]
         except Exception as exc:
-            return [document.reporter.warning(exc, line=self.lineno)]
+            return [self.state.document.reporter.warning(exc, line=self.lineno)]
 
 
 # some raw latex nodes for document control
@@ -372,7 +370,7 @@ class IncludeLicense(Include, SphinxDirective):
     option_spec = {}
 
     def run(self):
-        license_path = os.path.join(os.sep,self.config.psa_api_tool_path,'license')
+        license_path = os.path.join(os.sep,self.config.psa_api_resource_path,'license')
         license = self.config.psa_api_license
         rel_filename, filename = self.env.relfn2path(license)
         if not os.path.isfile(filename):
@@ -381,6 +379,12 @@ class IncludeLicense(Include, SphinxDirective):
         error = []
         if not os.path.isfile(filename):
             rel_filename = os.path.join(license_path,'missing.rst')
+            _, filename = self.env.relfn2path(rel_filename)
+            if not os.path.isfile(filename):
+                raise SphinxError(
+                    'Invalid or unknown license name/identifier "{}", and no '
+                    'missing-license fallback was provided by the active resource '
+                    'directory.'.format(license))
             error = [self.state_machine.reporter.error(
                 'Invalid or unknown license name/identifier "{}".'.format(license),
                 line=self.lineno)]
@@ -553,7 +557,7 @@ class InsertFrontSection(SphinxDirective):
             n += p
             return n
         else:
-            # Adapted from docutils new_subsection()
+            # Create a titled section node
             section_node = nodes.section(raw_source=raw)
             titlenode = nodes.title(title, '', *textnodes)
             name = nodes.fully_normalize_name(titlenode.astext())
@@ -1038,9 +1042,7 @@ def role_rfc(role, rawtext, text, lineno, inliner, options={}, content=[]):
     url_template = inliner.document.settings.rfc_base_url + inliner.rfc_url
     m = re.match(r'\A(?P<num>[1-9][0-9]*)(?:#(?P<section>.*))?\Z', text)
     if not m:
-        msg = inliner.reporter.error(
-            'RFC number must be a number greater than or equal to 1; '
-            f'"{text}" is invalid.', line=lineno)
+        msg = inliner.reporter.error(f'RFC number "{text}" is invalid.', line=lineno)
         prb = inliner.problematic(rawtext, rawtext, msg)
         return [prb], [msg]
 
@@ -2601,6 +2603,7 @@ def setup(app):
 
     app.add_config_value('psa_api_c_header', 'prototypes', 'env')
     app.add_config_value('psa_api_tool_path', '', 'env')
+    app.add_config_value('psa_api_resource_path', '', 'env')
     app.add_config_value('psa_api_template_path', '', 'env')
     app.add_config_value('psa_api_license', 'missing', 'env')
     app.add_config_value('psa_api_api_version', '', 'env')

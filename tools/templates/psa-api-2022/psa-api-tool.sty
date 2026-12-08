@@ -103,13 +103,20 @@
 
 % define a macro to provide a hyperlinked page reference, if on another page
 % this is used for Section, Figure and Table references
-\newcounter{testpagecount}
-\DeclareRobustCommand\ifrefthispage[3]{%
-    \refstepcounter{testpagecount}\label{tpc\thetestpagecount}%
-    \ifthenelse{\equal{\pageref{#1}}{\pageref{tpc\thetestpagecount}}}{#2}{#3}%
+\newcounter{pagecomparison}
+
+\newcommand{\ifsamepage}[3]{%
+  \stepcounter{pagecomparison}%
+  \edef\currentpagelabel{pagecomparison:\arabic{pagecomparison}}%
+  \label{\currentpagelabel}%
+  \ifnum\getpagerefnumber{#1}=\getpagerefnumber{\currentpagelabel}\relax
+    #2%
+  \else
+    #3%
+  \fi
 }
 
-\newcommand\psapageref[1]{\ifrefthispage{#1}{}{\hyperref[#1]{{} on page~\pageref{#1}}}}
+\newcommand\psapageref[1]{\ifsamepage{#1}{}{\hyperref[#1]{{} on page~\pageref{#1}}}}
 
 % Define the format for the index sub-headings
 \def\sphinxstyleindexlettergroup #1{{\psahhhh#1}\nopagebreak\vspace{4pt}}
@@ -154,14 +161,18 @@
     \raggedright\arraybackslash%
     }
 
-% redefine sphinx column types to be left aligned, with adjusted spacing
+% Patch sphinx column types to be left aligned, with adjusted spacing
 \makeatletter
-\newcolumntype{\X}[2]{>{\psacellformat}p{\dimexpr
-      (\linewidth-\spx@arrayrulewidth)*#1/#2-\tw@\tabcolsep-\spx@arrayrulewidth\relax}}
-\newcolumntype{\Y}[1]{>{\psacellformat}p{\dimexpr
-      #1\dimexpr\linewidth-\spx@arrayrulewidth\relax-\tw@\tabcolsep-\spx@arrayrulewidth\relax}}
-\newcolumntype{T}{>{\psacellformat}L}%
+\expandafter\patchcmd\csname NC@rewrite@\string\X\endcsname
+  {\NC@find}{\NC@find>{\psacellformat}}
+  {}{\PackageError{psa-api-tool}{Cannot customise Sphinx X columns}{}}
+
+\expandafter\patchcmd\csname NC@rewrite@\string\Y\endcsname
+  {\NC@find}{\NC@find>{\psacellformat}}
+  {}{\PackageError{psa-api-tool}{Cannot customise Sphinx Y columns}{}}
 \makeatother
+
+\newcolumntype{T}{>{\psacellformat}L}
 
 % Figure legend formatting comes after caption and may contain arbitrary body elements
 \renewenvironment{sphinxlegend}{\par\medskip\psalegend}{\par}

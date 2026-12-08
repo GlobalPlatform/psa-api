@@ -43,7 +43,7 @@ Document history
     * - October 2022
       - *1.0.3*
 
-        * Relicensed the document under Attribution-ShareAlike 4.0 International with a patent license derived from Apache License 2.0. See :secref:`license`.
+        * Relicensed the document under Attribution-ShareAlike 4.0 International with a patent license derived from Apache License 2.0.
         * Fix CBOR type of ``arm_psa_origination`` to text string. Spec and example were in conflict, and the example was correct.
         * Added CDDL definition to the appendices, which can be helpful to developers.
         * Instance ID definition for symmetric keys has been improved. The specific constructions are now recommended rather than normative.
