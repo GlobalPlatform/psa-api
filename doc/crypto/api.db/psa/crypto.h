@@ -483,6 +483,8 @@ typedef struct psa_custom_key_parameters_t {
     /* implementation-defined value */
 #define PSA_RAW_KEY_AGREEMENT_OUTPUT_SIZE(key_type, key_bits) \
     /* implementation-defined value */
+#define PSA_RAW_KEY_AGREEMENT_PER_ALG_OUTPUT_MAX_SIZE(alg) \
+    /* implementation-defined value */
 #define PSA_SIGNATURE_MAX_SIZE /* implementation-defined value */
 #define PSA_SIGN_IOP_INIT /* implementation-defined value */
 #define PSA_SIGN_OPERATION_INIT /* implementation-defined value */
